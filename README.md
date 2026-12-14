@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status:** Phase 0 (planning) in progress. Building starts late November 2026.
+> **Status (Dec 14, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and Wazuh SIEM receiving Sysmon telemetry from a domain controller and a workstation. See the [first build log](writeups/01-foundation-network-identity.md).
 
 ---
 
@@ -31,7 +31,25 @@ flowchart TB
     end
 ```
 
-*Addressing is the planned layout and will be updated as the lab is built.*
+*The diagram above is the target design. The lab currently runs as a single isolated segment, shown below; splitting it into separate zones comes later.*
+
+**As built (December 2026):**
+
+```mermaid
+flowchart TB
+    internet((Internet)) --- wan[Home router]
+    wan --- fw[OPNsense firewall<br/>WAN: home network]
+
+    subgraph host[Proxmox host]
+        fw --- lab[Lab network vmbr1<br/>10.10.10.0/24, isolated bridge]
+        lab --- dc[DC01: Windows Server<br/>AD DS + DNS, 10.10.10.5]
+        lab --- ws[WS01: Windows 11<br/>domain-joined]
+        lab --- siem[Wazuh SIEM<br/>10.10.10.10]
+    end
+```
+
+- The lab can reach the internet but is blocked from the home network by a logged firewall rule.
+- Only one admin PC on the home network can reach the firewall GUI and the lab.
 
 ## Hardware
 
@@ -46,11 +64,11 @@ flowchart TB
 
 ## Roadmap
 
-- [ ] **Phase 0: Plan.** Lab design, network diagram, repository setup
-- [ ] **Phase 1: Foundation.** Proxmox host, infrastructure as code with Terraform and Ansible
-- [ ] **Phase 2: Network.** OPNsense firewall with segmented zones and Suricata IDS
-- [ ] **Phase 3: Identity.** Active Directory domain, Windows clients, Group Policy, Entra ID with MFA
-- [ ] **Phase 4: Detection.** Wazuh SIEM collecting Sysmon, Windows, Linux, and firewall logs
+- [x] **Phase 0: Plan.** Lab design, network diagram, repository setup
+- [ ] **Phase 1: Foundation.** Proxmox host ✅ · infrastructure as code with Terraform and Ansible *(to do)*
+- [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · segmented zones and Suricata IDS *(to do)*
+- [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
+- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Linux and firewall logs, Splunk *(to do)*
 - [ ] **Phase 5: Hardening.** CIS Benchmarks, plus vulnerability scans before and after
 - [ ] **Phase 6: Attack.** Atomic Red Team simulations mapped to MITRE ATT&CK, with a detection coverage report
 - [ ] **Phase 7: Governance.** Security policies, risk assessment, incident response plan, tabletop exercise
@@ -71,7 +89,7 @@ homelab/
 
 | Phase | Report |
 |---|---|
-| 1. Foundation | *Coming soon* |
+| 1–4. Foundation, network, identity, first detections | [Build log, Dec 12–14, 2026](writeups/01-foundation-network-identity.md) |
 
 ## Skills demonstrated
 
