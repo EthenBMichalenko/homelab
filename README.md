@@ -90,6 +90,7 @@ homelab/
 | Phase | Report |
 |---|---|
 | 1–4. Foundation, network, identity, first detections | [Build log, Dec 12–14, 2026](writeups/01-foundation-network-identity.md) |
+| 4. Detection | [First detection test: failed logons and account creation, Dec 14, 2026](writeups/02-detection-test-auth-failures.md) |
 
 ## Skills demonstrated
 
