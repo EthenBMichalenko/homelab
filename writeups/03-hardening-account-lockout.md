@@ -46,6 +46,7 @@ The same password-guessing test as build log 2, with 8 attempts:
 |---|---|---|
 | **4625** failed logon (attempts 1–5) | DC01 | `subStatus 0xC000006A` (wrong password), `logonType 3`, NTLM |
 | **4740** account locked out | DC01 | `targetUserName: JohnSmith`, `Caller Computer Name: DC01` |
+| **4767** account unlocked | DC01 | `subjectUserName: Administrator` unlocked `targetUserName: JohnSmith` |
 
 **Caller Computer Name** is the key field when investigating a lockout. It names the machine that sent the bad passwords. Common causes:
 - a stale saved password on a phone or a mapped drive
@@ -54,16 +55,18 @@ The same password-guessing test as build log 2, with 8 attempts:
 
 This retest ran on DC01 itself, and the field correctly reported **DC01**. In build log 2 the attack came from WS01, and the 4625s showed `workstationName: WS01`.
 
-## Analyst notes: the 4625 SubStatus codes so far
+## Analyst notes: 4625 failure codes so far
 
-| SubStatus | Meaning | Pattern it suggests |
-|---|---|---|
-| `0xC0000064` | User name does not exist | Username enumeration or password spraying |
-| `0xC000006A` | Wrong password for a real account | Password guessing against a known user |
-| `0xC0000234` | Account is locked out | Attempts continuing after the lockout |
+| Field | Code | Meaning | Pattern it suggests |
+|---|---|---|---|
+| SubStatus | `0xC0000064` | User name does not exist | Username enumeration or password spraying |
+| SubStatus | `0xC000006A` | Wrong password for a real account | Password guessing against a known user |
+| **Status** | `0xC0000234` | Account is locked out | Attempts continuing after the lockout |
+
+Wrong-user and wrong-password failures share the general Status `0xC000006D` and differ in SubStatus. A locked-out failure carries its reason in **Status** itself, so search that field: `data.win.eventdata.status: 0xc0000234`.
 
 ## Next
 
-- [ ] Confirm the post-lockout 4625s show `0xC0000234`
-- [ ] Unlock with `Unlock-ADAccount JohnSmith` and confirm event 4767
+- [ ] Confirm the post-lockout 4625s show Status `0xC0000234`
+- [x] Unlocked with `Unlock-ADAccount JohnSmith`; event 4767 confirmed in Wazuh
 - [ ] Build a Splunk search that alerts on 4740 events by Caller Computer Name (week 2, with Splunk)
