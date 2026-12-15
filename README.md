@@ -69,7 +69,7 @@ flowchart TB
 - [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · segmented zones and Suricata IDS *(to do)*
 - [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
 - [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Linux and firewall logs, Splunk *(to do)*
-- [ ] **Phase 5: Hardening.** CIS Benchmarks, plus vulnerability scans before and after
+- [ ] **Phase 5: Hardening.** Account lockout policy ✅ · CIS Benchmarks, plus vulnerability scans before and after *(to do)*
 - [ ] **Phase 6: Attack.** Atomic Red Team simulations mapped to MITRE ATT&CK, with a detection coverage report
 - [ ] **Phase 7: Governance.** Security policies, risk assessment, incident response plan, tabletop exercise
 - [ ] **Phase 8: Extras.** A cloud security component and a Python security tool
@@ -91,6 +91,7 @@ homelab/
 |---|---|
 | 1–4. Foundation, network, identity, first detections | [Build log, Dec 12–14, 2026](writeups/01-foundation-network-identity.md) |
 | 4. Detection | [First detection test: failed logons and account creation, Dec 14, 2026](writeups/02-detection-test-auth-failures.md) |
+| 5. Hardening | [First fix: account lockout policy, with before/after retest, Dec 15, 2026](writeups/03-hardening-account-lockout.md) |
 
 ## Skills demonstrated
 
