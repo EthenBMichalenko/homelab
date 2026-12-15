@@ -55,18 +55,24 @@ The same password-guessing test as build log 2, with 8 attempts:
 
 This retest ran on DC01 itself, and the field correctly reported **DC01**. In build log 2 the attack came from WS01, and the 4625s showed `workstationName: WS01`.
 
+## Finding: attempts after the lockout left no 4625
+
+The client saw error 1909 on attempts 6–8, but the DC wrote **no 4625** for them. Wazuh showed 5 hits, and the DC's own Security log, read directly with `Get-WinEvent`, also showed only 5. The documented lockout code (Status `0xC0000234`) never appeared.
+
+**What this means for detection:** once an account is locked, continued guessing is invisible in 4625s in this setup. Event **4740** is the reliable signal. Detection content for brute force should alert on 4740, using Caller Computer Name to find the source, and not count on 4625s continuing after the lockout.
+
+**Method lesson:** a missing SIEM result can mean the SIEM dropped the data or the source never logged it. Checking the source log directly (`Get-WinEvent`) told the two apart.
+
 ## Analyst notes: 4625 failure codes so far
 
 | Field | Code | Meaning | Pattern it suggests |
 |---|---|---|---|
 | SubStatus | `0xC0000064` | User name does not exist | Username enumeration or password spraying |
 | SubStatus | `0xC000006A` | Wrong password for a real account | Password guessing against a known user |
-| **Status** | `0xC0000234` | Account is locked out | Attempts continuing after the lockout |
 
-Wrong-user and wrong-password failures share the general Status `0xC000006D` and differ in SubStatus. A locked-out failure carries its reason in **Status** itself, so search that field: `data.win.eventdata.status: 0xc0000234`.
+Wrong-user and wrong-password failures share the general Status `0xC000006D` and differ in SubStatus. A locked-out failure is documented as Status `0xC0000234`, but in this test none appeared (see below).
 
 ## Next
 
-- [ ] Confirm the post-lockout 4625s show Status `0xC0000234`
 - [x] Unlocked with `Unlock-ADAccount JohnSmith`; event 4767 confirmed in Wazuh
 - [ ] Build a Splunk search that alerts on 4740 events by Caller Computer Name (week 2, with Splunk)
