@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status (Dec 14, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and Wazuh SIEM receiving Sysmon telemetry from a domain controller and a workstation. See the [first build log](writeups/01-foundation-network-identity.md).
+> **Status (Dec 17, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. See the [build logs](#writeups).
 
 ---
 
@@ -45,6 +45,7 @@ flowchart TB
         lab --- dc[DC01: Windows Server<br/>AD DS + DNS, 10.10.10.5]
         lab --- ws[WS01: Windows 11<br/>domain-joined]
         lab --- siem[Wazuh SIEM<br/>10.10.10.10]
+        lab --- splunk[Splunk Enterprise<br/>10.10.10.20]
     end
 ```
 
@@ -68,7 +69,7 @@ flowchart TB
 - [ ] **Phase 1: Foundation.** Proxmox host ✅ · infrastructure as code with Terraform and Ansible *(to do)*
 - [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · segmented zones and Suricata IDS *(to do)*
 - [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
-- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Linux and firewall logs, Splunk *(to do)*
+- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Linux and firewall logs *(to do)*
 - [ ] **Phase 5: Hardening.** Account lockout policy ✅ · CIS Benchmarks, plus vulnerability scans before and after *(to do)*
 - [ ] **Phase 6: Attack.** Atomic Red Team simulations mapped to MITRE ATT&CK, with a detection coverage report
 - [ ] **Phase 7: Governance.** Security policies, risk assessment, incident response plan, tabletop exercise
@@ -92,10 +93,11 @@ homelab/
 | 1–4. Foundation, network, identity, first detections | [Build log, Dec 12–14, 2026](writeups/01-foundation-network-identity.md) |
 | 4. Detection | [First detection test: failed logons and account creation, Dec 14, 2026](writeups/02-detection-test-auth-failures.md) |
 | 5. Hardening | [First fix: account lockout policy, with before/after retest, Dec 15, 2026](writeups/03-hardening-account-lockout.md) |
+| 4. Detection | [Splunk as a second SIEM: forwarders, SPL checks of earlier tests, Dec 16–17, 2026](writeups/04-splunk-second-siem.md) |
 
 ## Skills demonstrated
 
-Virtualization (Proxmox) · Infrastructure as code (Terraform, Ansible) · Network segmentation and firewalls (OPNsense, VLANs) · Intrusion detection (Suricata) · Active Directory and Group Policy · SIEM and log analysis (Wazuh, Sysmon) · Detection engineering · Vulnerability management · Adversary simulation (MITRE ATT&CK) · Security governance (NIST CSF)
+Virtualization (Proxmox) · Infrastructure as code (Terraform, Ansible) · Network segmentation and firewalls (OPNsense, VLANs) · Intrusion detection (Suricata) · Active Directory and Group Policy · SIEM and log analysis (Wazuh, Splunk/SPL, Sysmon) · Detection engineering · Vulnerability management · Adversary simulation (MITRE ATT&CK) · Security governance (NIST CSF)
 
 ---
 
