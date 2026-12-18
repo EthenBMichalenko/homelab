@@ -94,7 +94,7 @@ There are 169 distinct executables. The most frequent are normal Windows activit
 
 ## Next
 
-- [ ] Install the Splunk Add-ons for Windows and Sysmon (waiting on a splunk.com account)
+- [x] Installed the Splunk Add-ons for Microsoft Windows and Sysmon (Dec 17)
 - [ ] Check the Splunk installer's SHA-512 against the official value once splunk.com is back (`sha512sum splunk-*.deb`)
 - [ ] Send OPNsense firewall logs to Splunk over syslog
 - [ ] Save the 4625 and 4740 searches; build a first dashboard
