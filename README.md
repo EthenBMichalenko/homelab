@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status (Dec 17, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. See the [build logs](#writeups).
+> **Status (Dec 22, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. See the [build logs](#writeups).
 
 ---
 
@@ -46,12 +46,14 @@ flowchart TB
         lab --- ws[WS01: Windows 11<br/>domain-joined]
         lab --- siem[Wazuh SIEM<br/>10.10.10.10]
         lab --- splunk[Splunk Enterprise<br/>10.10.10.20]
-        lab --- kali[Kali Linux attacker<br/>DHCP]
+        lab --- kali[Kali Linux attacker<br/>10.10.10.86]
+        ids[Suricata IDS on host<br/>watches vmbr1] -.-> lab
     end
 ```
 
 - The lab can reach the internet but is blocked from the home network by a logged firewall rule.
 - Only one admin PC on the home network can reach the firewall GUI and the lab.
+- The Proxmox host has no address on the lab network. Suricata's alerts reach the SIEMs through OPNsense, allowed only to the agent and forwarder ports.
 
 ## Hardware
 
@@ -68,9 +70,9 @@ flowchart TB
 
 - [x] **Phase 0: Plan.** Lab design, network diagram, repository setup
 - [ ] **Phase 1: Foundation.** Proxmox host ✅ · infrastructure as code with Terraform and Ansible *(to do)*
-- [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · segmented zones and Suricata IDS *(to do)*
+- [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · Suricata IDS on the lab bridge ✅ · segmented zones *(to do)*
 - [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
-- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Linux and firewall logs *(to do)*
+- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Suricata alerts in both SIEMs ✅ · Linux and firewall logs *(to do)*
 - [ ] **Phase 5: Hardening.** Account lockout policy ✅ · CIS Benchmarks, plus vulnerability scans before and after *(to do)*
 - [ ] **Phase 6: Attack.** Kali recon scan and detection test ✅ · Atomic Red Team simulations mapped to MITRE ATT&CK, with a detection coverage report *(to do)*
 - [ ] **Phase 7: Governance.** Security policies, risk assessment, incident response plan, tabletop exercise
@@ -96,6 +98,7 @@ homelab/
 | 5. Hardening | [First fix: account lockout policy, with before/after retest, Dec 15, 2026](writeups/03-hardening-account-lockout.md) |
 | 4. Detection | [Splunk as a second SIEM: forwarders, SPL checks of earlier tests, Dec 16–17, 2026](writeups/04-splunk-second-siem.md) |
 | 6. Attack | [Scanning my own lab: what nobody saw (east-west visibility gap), Dec 19, 2026](writeups/05-recon-scan-detection-gap.md) |
+| 2, 4. Network, detection | [Suricata IDS on the lab bridge, feeding both SIEMs; feedback-loop fix and first triage, Dec 21–22, 2026](writeups/06-suricata-network-ids.md) |
 
 ## Skills demonstrated
 
