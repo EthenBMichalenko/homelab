@@ -3,9 +3,8 @@
 **Dates:** December 21–22, 2026
 **Goal:** Close the east-west visibility gap from [build log 5](05-recon-scan-detection-gap.md). Put a network IDS where it can see traffic *inside* the lab, then get its alerts into Wazuh and Splunk without weakening the network design.
 
-**ATT&CK mapping (detections now possible):**
-- T1046 Network Service Discovery
-- T1595 Active Scanning
+**ATT&CK mapping:**
+- T1046 Network Service Discovery (partially tested, see Results)
 
 ## Design
 
@@ -17,7 +16,7 @@
 
 ```mermaid
 flowchart LR
-    vms[Lab VMs on vmbr1] -- mirrored by AF-PACKET --> suri[Suricata on Proxmox host]
+    vms[Lab VMs on vmbr1] -- captured by AF-PACKET --> suri[Suricata on Proxmox host]
     suri --> alerts[alerts.json]
     alerts --> wa[Wazuh agent 'pve']
     alerts --> uf[Splunk UF]
@@ -42,11 +41,11 @@ Four problems, each found by checking a specific piece of evidence rather than g
 
 ### Capacity check first
 
-`free -h` on the host: **26 GB used, 5.1 GB available, 1.5 GB in swap** out of 32 GB. Running Suricata plus two SIEM agents on top of that needed headroom, so WS01 was shut down for the session and Kali was reduced to **2 GB RAM**. Memory is the lab's real constraint, not CPU.
+`free -h` on the host: **26 GB used, 5.1 GB available, 1.5 GB in swap** out of 32 GB. Running Suricata plus two SIEM agents on top of that needed headroom, so the plan was to keep WS01 shut down during the session, and Kali was reduced to **2 GB RAM**. Memory is the lab's real constraint, not CPU.
 
 ### Routing the host to the SIEMs through the firewall
 
-- Host route: `10.10.10.0/24 via 192.168.50.233` (OPNsense WAN), persisted under `vmbr0`.
+- Host route: `10.10.10.0/24 via 192.168.50.233` (OPNsense WAN), with a `post-up` line planned under `vmbr0` (still to be confirmed after a reboot).
 - First port test: all three ports timed out. OPNsense **Live View** showed `192.168.50.144 → 10.10.10.10:1514/1515` and `→ 10.10.10.20:9997` blocked by **Default deny**. The firewall was working as designed.
 - Fix: two port aliases and two narrow WAN pass rules.
 
@@ -93,6 +92,8 @@ Seconds after the agent started, Wazuh showed **178 truncated-packet alerts in a
 
 ### Making it survive reboots
 
+Configured, but **not yet tested with a reboot**. The service was confirmed running on the Wazuh VM; the Splunk VM still needs the same check.
+
 | Where | Mechanism |
 |---|---|
 | Bridge `vmbr1` | `post-up ethtool …` in `/etc/network/interfaces` |
@@ -109,12 +110,14 @@ Seconds after the agent started, Wazuh showed **178 truncated-packet alerts in a
 
 ## Results: the build log 5 gap, revisited
 
+**This is not a like-for-like retest.** Build log 5 ran host discovery, a SYN/version scan and a UDP scan against DC01. The test here was one nmap web script (`http-title`) against Splunk on port 8000, which matches on nmap's User-Agent. It proves the pipeline works end to end. It does not prove that a plain SYN scan would be detected.
+
 | Sensor | Build log 5 (Dec 19) | Now |
 |---|---|---|
 | OPNsense | Nothing (east-west traffic never routed) | Unchanged; expected until VLAN segmentation |
 | Suricata | Not deployed | **ET SCAN 2009358 and 2024364** on nmap from Kali |
 | Wazuh | No alert | **Rule 86601** alerts from agent `pve` |
-| Splunk | 1 Sysmon event | **`index=suricata`** shows the same scan, by signature, source and destination |
+| Splunk | 1 Sysmon event | **`index=suricata`** shows the same nmap script alerts, by signature, source and destination |
 
 ## First triage: what else Suricata found
 
@@ -157,7 +160,7 @@ index=suricata | stats count by alert.signature, src_ip, dest_ip
 
 ## Findings
 
-1. **Suricata closes most of the east-west gap.** Internal scans now alert in both SIEMs.
+1. **The lab now has an east-west sensor.** An nmap script scan between two lab VMs alerts in both SIEMs. Coverage of SYN, version and UDP scans is unproven until the build log 5 scan is repeated.
 2. **A sensor can monitor itself into a flood.** Shipping alerts across the network being watched created a feedback loop. Fixing it at the source (oversized frames) was preferred over suppressing the decoder alerts, because suppression would also hide real packet loss.
 3. **Wazuh scores every Suricata alert at level 3.** A real scan looks the same as a connectivity check. Custom rules are needed (below).
 4. **Firewall rule audit (found while adding the new rules):**
@@ -166,7 +169,8 @@ index=suricata | stats count by alert.signature, src_ip, dest_ip
 
 ## Follow-ups
 
-- [ ] Replace the broad admin rule with per-service rules (Wazuh 443, Splunk 8000, SSH to Kali/Wazuh/Splunk, RDP to DC01/WS01), and fix the Kali SSH rule's ports. Change one thing at a time and retest.
+- [ ] Tighten admin access, in this order: (1) fix the Kali SSH rule's ports, (2) add per-service rules (Wazuh 443, Splunk 8000, SSH to Wazuh/Splunk, RDP to DC01/WS01), (3) disable the broad admin rule, (4) retest each service.
+- [ ] Reboot test: confirm offloads stay off, the host route returns, and both SIEMs still receive alerts.
 - [ ] Wazuh custom rule: raise `ET SCAN` Suricata alerts above level 3.
 - [ ] Tune the CVE-2018-11409 false positive for the admin PC → Splunk web UI.
 - [ ] Re-run the full build log 5 scan (`-sn`, `-sS -sV -O`, UDP) against DC01 and record which signatures fire.
