@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status (Dec 22, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. See the [build logs](#writeups).
+> **Status (Dec 25, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-verify cycle done on the domain controller. See the [build logs](#writeups).
 
 ---
 
@@ -42,7 +42,7 @@ flowchart TB
 
     subgraph host[Proxmox host]
         fw --- lab[Lab network vmbr1<br/>10.10.10.0/24, isolated bridge]
-        lab --- dc[DC01: Windows Server<br/>AD DS + DNS, 10.10.10.5]
+        lab --- dc[DC01: Windows Server 2025<br/>AD DS + DNS, 10.10.10.5]
         lab --- ws[WS01: Windows 11<br/>domain-joined]
         lab --- siem[Wazuh SIEM<br/>10.10.10.10]
         lab --- splunk[Splunk Enterprise<br/>10.10.10.20]
@@ -72,8 +72,8 @@ flowchart TB
 - [ ] **Phase 1: Foundation.** Proxmox host ✅ · infrastructure as code with Terraform and Ansible *(to do)*
 - [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · Suricata IDS on the lab bridge ✅ · segmented zones *(to do)*
 - [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
-- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Suricata alerts in both SIEMs ✅ · Linux and firewall logs *(to do)*
-- [ ] **Phase 5: Hardening.** Account lockout policy ✅ · CIS Benchmarks, plus vulnerability scans before and after *(to do)*
+- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Suricata alerts in both SIEMs ✅ · Microsoft Defender alerts from DC01 in both SIEMs ✅ · Linux and firewall logs *(to do)*
+- [ ] **Phase 5: Hardening.** Account lockout policy ✅ · Vulnerability scans, patching and TLS fix on DC01 ✅ · CIS Benchmarks and the remaining hosts *(to do)*
 - [ ] **Phase 6: Attack.** Kali recon scan and detection test ✅ · Atomic Red Team simulations mapped to MITRE ATT&CK, with a detection coverage report *(to do)*
 - [ ] **Phase 7: Governance.** Security policies, risk assessment, incident response plan, tabletop exercise
 - [ ] **Phase 8: Extras.** A cloud security component and a Python security tool
@@ -99,10 +99,11 @@ homelab/
 | 4. Detection | [Splunk as a second SIEM: forwarders, SPL checks of earlier tests, Dec 16–17, 2026](writeups/04-splunk-second-siem.md) |
 | 6. Attack | [Scanning my own lab: what nobody saw (east-west visibility gap), Dec 19, 2026](writeups/05-recon-scan-detection-gap.md) |
 | 2, 4. Network, detection | [Suricata IDS on the lab bridge, feeding both SIEMs; feedback-loop fix and first triage, Dec 21–22, 2026](writeups/06-suricata-network-ids.md) |
+| 4, 5. Detection, hardening | [The vulnerability scan that missed 11 months of patches: OpenVAS vs. Wazuh, Dec 23–25, 2026](writeups/07-vulnerability-scan-false-negative.md) |
 
 ## Skills demonstrated
 
-Virtualization (Proxmox) · Infrastructure as code (Terraform, Ansible) · Network segmentation and firewalls (OPNsense, VLANs) · Intrusion detection (Suricata) · Active Directory and Group Policy · SIEM and log analysis (Wazuh, Splunk/SPL, Sysmon) · Detection engineering · Vulnerability management · Adversary simulation (MITRE ATT&CK) · Security governance (NIST CSF)
+Virtualization (Proxmox) · Infrastructure as code (Terraform, Ansible) · Network segmentation and firewalls (OPNsense, VLANs) · Intrusion detection (Suricata) · Active Directory and Group Policy · SIEM and log analysis (Wazuh, Splunk/SPL, Sysmon) · Detection engineering · Vulnerability management (OpenVAS) · Adversary simulation (MITRE ATT&CK) · Security governance (NIST CSF)
 
 ---
 

@@ -41,7 +41,7 @@ Four problems, each found by checking a specific piece of evidence rather than g
 
 ### Capacity check first
 
-`free -h` on the host: **26 GB used, 5.1 GB available, 1.5 GB in swap** out of 32 GB. Running Suricata plus two SIEM agents on top of that needed headroom, so the plan was to keep WS01 shut down during the session, and Kali was reduced to **2 GB RAM**. Memory is the lab's real constraint, not CPU.
+`free -h` on the host: **26 GB used, 5.1 GB available, 1.5 GB in swap** out of 32 GB. Running Suricata plus two SIEM agents on top of that needed headroom, so the plan was to keep WS01 shut down during the session, and Kali was set to **2 GB RAM**. (Correction, Dec 23: that change was never applied, because Kali wasn't fully shut down. It kept running at 4 GB.) Memory is the lab's real constraint, not CPU.
 
 ### Routing the host to the SIEMs through the firewall
 
