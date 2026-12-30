@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status (Dec 28, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-verify cycle done on the domain controller. The lab has passed a full host reboot test, after two fixes, and admin access is limited to specific services. Both SIEMs alert when a machine stops sending logs. See the [build logs](#writeups).
+> **Status (Dec 30, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-verify cycle done on the domain controller. The lab has passed a full host reboot test, after two fixes, and admin access is limited to specific services. Both SIEMs alert when a machine stops sending logs, key Wazuh alerts go to Discord, and an outside service warns me if the whole lab goes down. See the [build logs](#writeups).
 
 ---
 
@@ -101,7 +101,7 @@ homelab/
 | 2, 4. Network, detection | [Suricata IDS on the lab bridge, feeding both SIEMs; feedback-loop fix and first triage, Dec 21–22, 2026](writeups/06-suricata-network-ids.md) |
 | 4, 5. Detection, hardening | [The vulnerability scan that missed 11 months of patches: OpenVAS vs. Wazuh, Dec 23–25, 2026](writeups/07-vulnerability-scan-false-negative.md) |
 | 1, 2, 4. Foundation, network, detection | [The reboot test, a clock five hours fast, and a tighter firewall, Dec 26–27, 2026](writeups/08-reboot-test-firewall-cleanup.md) |
-| 4. Detection | [Alerting on silence: catching machines that stop sending logs, Dec 28, 2026](writeups/09-silent-host-alerts.md) |
+| 4. Detection | [Alerting on silence: catching machines that stop sending logs, Dec 28–30, 2026](writeups/09-silent-host-alerts.md) |
 
 ## Skills demonstrated
 

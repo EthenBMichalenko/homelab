@@ -1,6 +1,6 @@
 # Build log 9: Alerting on silence
 
-**Date:** December 28, 2026
+**Dates:** December 28 and 30, 2026
 **Goal:** Get an alert when a machine stops sending logs, or sends them with the wrong time. [Build log 8](08-reboot-test-firewall-cleanup.md) found both problems by hand.
 
 **Short version:** my first fix would have missed the gap it was meant to catch. Wazuh's built-in rules fire when an agent *changes* from connected to disconnected. On December 26, Wazuh never recorded that change. The better question is "who is missing right now?", so both SIEMs now ask it on a schedule.
@@ -118,17 +118,59 @@ A scheduled alert runs every 15 minutes, limited to one alert an hour:
 - **An exact repeat of December 26.** I meant to stop the agent while Wazuh was down, but Wazuh logged the stop at 16:34, so it was running. The state check doesn't depend on seeing the stop, but only a full host reboot will prove it.
 - **The "clock is ahead" condition** and **rule 100200** (an agent that vanishes without a clean stop).
 
+## Update, December 30: alerts that reach me
+
+The alerts above only helped if I was looking at a dashboard. Two additions fixed that.
+
+### Wazuh to Discord
+
+A custom Wazuh integration (a short Python script on the manager) posts selected alerts to a private Discord channel.
+
+| Rule | Meaning |
+|---|---|
+| 100200, 100201, 100202 | An agent went silent, was stopped, or is missing |
+| 62123 | Microsoft Defender detected malware |
+
+- **I chose rules by ID instead of "everything at level 12 and up".** New vulnerability findings would flood the channel, and I would start ignoring it.
+- **Repeats are limited.** Rule 100202 fires every 10 minutes while a machine is missing, so the script sends the same one at most once an hour.
+- **The webhook URL is a secret.** Anyone who has it can post to the channel. It is stored only on the Wazuh server, not in this repo.
+
+### A dead man's switch outside the lab
+
+If the Proxmox host, the firewall or the internet connection goes down, Wazuh can't send anything. So the Wazuh VM now reports to Healthchecks.io every 5 minutes, and that service alerts me when the reports stop.
+
+```ini
+# lab-heartbeat.service, started every 5 minutes by a systemd timer
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/lab-heartbeat.env
+ExecCondition=/usr/bin/systemctl is-active --quiet wazuh-manager
+ExecStart=/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${PING_URL}
+```
+
+`ExecCondition` skips the report when Wazuh isn't running, so a stopped Wazuh manager looks the same as a dead host.
+
+### Tests
+
+| Test | Result |
+|---|---|
+| Stop the host's Wazuh agent | "Agent was stopped" in Discord within about a minute |
+| Stop the Wazuh manager | "Homelab is DOWN" in Discord 10 minutes after the last report |
+| Start it again | "Homelab is UP" in Discord |
+
+I tested the heartbeat by stopping Wazuh, not by powering off the host.
+
 ## Findings
 
 1. **Test a fix against the original problem.** Raising the severity of rules 504 and 506 looked right, but those rules never fired on December 26.
 2. **A monitor can miss what happens while it is down.** Checking current state covers that, and checking for changes doesn't.
 3. **Silence needs a list.** You can't notice something is missing unless you wrote down what should be there.
-4. **Both SIEMs share one host.** If the Proxmox host goes down, neither can alert. That needs a check from outside the lab.
+4. **Both SIEMs share one host.** If the Proxmox host goes down, neither can alert, so the last check has to live outside the lab.
 
 ## Follow-ups
 
 - [ ] At the next host reboot, disable the host's Wazuh agent first and confirm rule 100202 fires.
 - [ ] Test the "clock is ahead" condition and rule 100200.
-- [ ] Send these alerts somewhere I'll see them. Right now they wait in two dashboards.
+- [x] Send these alerts somewhere I'll see them (done Dec 30 for Wazuh, above). Splunk's alert still only shows in its dashboard.
 - [ ] Splunk's scheduled alerts stop when the trial becomes the Free license in February. Wazuh has no clock check yet, so add one before then.
 - [ ] Watch for false alarms for a week and adjust the time limits.
