@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status (Dec 27, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-verify cycle done on the domain controller. The lab has passed a full host reboot test, after two fixes, and admin access is limited to specific services. See the [build logs](#writeups).
+> **Status (Dec 30, 2026):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-verify cycle done on the domain controller. The lab has passed a full host reboot test, after two fixes, and admin access is limited to specific services. Both SIEMs alert when a machine stops sending logs, key Wazuh alerts go to Discord, and an outside service warns me if the whole lab goes down. See the [build logs](#writeups).
 
 ---
 
@@ -72,7 +72,7 @@ flowchart TB
 - [ ] **Phase 1: Foundation.** Proxmox host ✅ · infrastructure as code with Terraform and Ansible *(to do)*
 - [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · Suricata IDS on the lab bridge ✅ · segmented zones *(to do)*
 - [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
-- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Suricata alerts in both SIEMs ✅ · Microsoft Defender alerts from DC01 in both SIEMs ✅ · Linux and firewall logs *(to do)*
+- [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Suricata alerts in both SIEMs ✅ · Microsoft Defender alerts from DC01 in both SIEMs ✅ · Silent-host alerts in both SIEMs ✅ · Linux and firewall logs *(to do)*
 - [ ] **Phase 5: Hardening.** Account lockout policy ✅ · Vulnerability scans, patching and TLS fix on DC01 ✅ · CIS Benchmarks and the remaining hosts *(to do)*
 - [ ] **Phase 6: Attack.** Kali recon scan and detection test ✅ · Atomic Red Team simulations mapped to MITRE ATT&CK, with a detection coverage report *(to do)*
 - [ ] **Phase 7: Governance.** Security policies, risk assessment, incident response plan, tabletop exercise
@@ -101,6 +101,7 @@ homelab/
 | 2, 4. Network, detection | [Suricata IDS on the lab bridge, feeding both SIEMs; feedback-loop fix and first triage, Dec 21–22, 2026](writeups/06-suricata-network-ids.md) |
 | 4, 5. Detection, hardening | [The vulnerability scan that missed 11 months of patches: OpenVAS vs. Wazuh, Dec 23–25, 2026](writeups/07-vulnerability-scan-false-negative.md) |
 | 1, 2, 4. Foundation, network, detection | [The reboot test, a clock five hours fast, and a tighter firewall, Dec 26–27, 2026](writeups/08-reboot-test-firewall-cleanup.md) |
+| 4. Detection | [Alerting on silence: catching machines that stop sending logs, Dec 28–30, 2026](writeups/09-silent-host-alerts.md) |
 
 ## Skills demonstrated
 

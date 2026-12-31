@@ -132,7 +132,7 @@ WS01's RDP rule is untested because that VM was off.
 
 ## Follow-ups
 
-- [ ] Alert when a host stops sending logs, and when events arrive with future times.
+- [x] (Done Dec 28, [build log 9](09-silent-host-alerts.md)) Alert when a host stops sending logs, and when events arrive with future times.
 - [ ] Test WS01's RDP rule, then delete the disabled broad rule.
 - [ ] Restore one VM from backup to prove the backups work.
 - [ ] Check the clock on WS01, which was off during this test.
