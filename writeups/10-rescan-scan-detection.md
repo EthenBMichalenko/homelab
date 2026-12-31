@@ -81,7 +81,18 @@ Wazuh gave every Suricata alert level 3, so a scan looked like routine noise. Tw
 
 **Limits:** it needs a matching `ET SCAN` signature and 10 alerts in 2 minutes. A slow or quiet scan could get past it.
 
-I also added rule `100220` (T1078, Valid Accounts), which alerts when `svc-openvas` logs in. That account is a Domain Admin and should only be used during a scan.
+## New detection: the scan account
+
+`svc-openvas` is a Domain Admin that should only be used during a scan. It logged in **3,621 times** during this one, and Wazuh rated every logon level 6, so nothing reached my phone.
+
+| Rule | Alerts when | Tested |
+|---|---|---|
+| `100220` | `svc-openvas` logs in | Not yet. The next scan will test it |
+| `100221` | A login as `svc-openvas` **fails** | Yes. One attempt from Kali on Dec 31 at 15:35 reached Discord within about a minute |
+
+Both are mapped to T1078, Valid Accounts, and send at most one alert an hour.
+
+My first version only covered successful logins. The account is disabled between scans, so an attacker's attempt would fail, and that rule would have stayed silent.
 
 ## Proxmox host: fewer findings, same Criticals
 
@@ -107,12 +118,13 @@ This is an open finding with a compensating control, not an accepted risk.
 2. **Read the errors before the results.** The scan looks cleaner than it is, because 25 checks never finished.
 3. **Timing is evidence.** The gaps between blocks matched the scanner's timeouts closely enough to answer the question.
 4. **Group before you notify.** One message about 6,880 alerts gets read. 6,880 messages don't.
-5. **Verify the expected answer.** The severe alert was the scanner, and it still took three sources to be sure.
+5. **Watch for failures too.** For an account that should be off, a failed login matters as much as a successful one.
+6. **Verify the expected answer.** The severe alert was the scanner, and it still took three sources to be sure.
 
 ## Follow-ups
 
 - [x] Confirm `svc-openvas` is disabled after this scan (confirmed Dec 31).
-- [ ] Confirm rule 100220 reaches Discord.
+- [ ] Test rule 100220 (successful login) during the next scan.
 - [ ] Check for Perl fixes on the Proxmox host (January 6), then rescan.
 - [ ] Find out why WinRM failed. It might let OpenVAS finish its checks without the method Defender blocks.
 - [ ] Turn on MFA for the Proxmox login, and test restoring a backup.
