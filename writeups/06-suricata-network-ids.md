@@ -171,7 +171,7 @@ index=suricata | stats count by alert.signature, src_ip, dest_ip
 
 - [x] Tighten admin access (done Dec 27, [build log 8](08-reboot-test-firewall-cleanup.md); WS01 RDP not tested yet), in this order: (1) fix the Kali SSH rule's ports, (2) add per-service rules (Wazuh 443, Splunk 8000, SSH to Wazuh/Splunk, RDP to DC01/WS01), (3) disable the broad admin rule, (4) retest each service.
 - [x] Reboot test (done Dec 26, [build log 8](08-reboot-test-firewall-cleanup.md)): confirm offloads stay off, the host route returns, and both SIEMs still receive alerts.
-- [ ] Wazuh custom rule: raise `ET SCAN` Suricata alerts above level 3.
+- [x] (Done Dec 30, [build log 10](10-rescan-scan-detection.md)) Wazuh custom rule: raise `ET SCAN` Suricata alerts above level 3.
 - [ ] Tune the CVE-2018-11409 false positive for the admin PC → Splunk web UI.
 - [ ] Re-run the full build log 5 scan (`-sn`, `-sS -sV -O`, UDP) against DC01 and record which signatures fire.
 - [ ] Disable LSO on WS01 at next boot.
