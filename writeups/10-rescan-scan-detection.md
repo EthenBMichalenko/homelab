@@ -111,7 +111,7 @@ This is an open finding with a compensating control, not an accepted risk.
 
 ## Follow-ups
 
-- [ ] Confirm `svc-openvas` is disabled after this scan.
+- [x] Confirm `svc-openvas` is disabled after this scan (confirmed Dec 31).
 - [ ] Confirm rule 100220 reaches Discord.
 - [ ] Check for Perl fixes on the Proxmox host (January 6), then rescan.
 - [ ] Find out why WinRM failed. It might let OpenVAS finish its checks without the method Defender blocks.
