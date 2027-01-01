@@ -3,7 +3,7 @@
 **Date:** January 1, 2027  
 **Goal:** Address the audit's disaster-recovery finding (H5): establish recoverable VM backups, recurring backup execution, failure notifications, and host-configuration recovery material.
 
-**Short version:** I restored a six-day-old WS01 backup into a separate, disconnected VM, checked Windows and historical security logs, then removed the test VM without affecting the original. I configured a daily job and manually ran that exact job successfully for all six permanent VMs. I also created and verified an encrypted host-configuration archive. This reduces the risk substantially, but the independent backup copy and unattended execution are still outstanding.
+**Short version:** I restored a six-day-old WS01 backup into a separate, disconnected VM, checked Windows and historical security logs, then removed the test VM without affecting the original. I configured a daily job and manually ran that exact job successfully for all six permanent VMs. I also created and verified an encrypted host-configuration archive. Both the host package and the six-VM recovery bundle now have checksum-verified encrypted copies on a separate physical Windows PC. Unattended execution and offline/off-site protection remain outstanding.
 
 ## Starting point
 
@@ -150,6 +150,19 @@ Result: a root-readable **847 KiB** encrypted archive with a verified SHA-256 si
 
 Keep the passphrase in an independent secure password manager. Never publish the archive, an unencrypted copy, secrets, or configuration dump in this repository. Create an updated encrypted archive after material changes; no unattended host-config backup was installed in this session.
 
+## Independent recovery copy
+
+The encrypted host archive and its checksum were transferred over SSH/SCP to the physical Windows administrative PC, in a local user-profile recovery directory. PowerShell `Get-FileHash -Algorithm SHA256` matched the source checksum.
+
+The Windows PC had 1,191.3 GiB free, but its OS volume was fully decrypted (BitLocker protection off). The ordinary `.vma.zst` archives were therefore not copied in plaintext. I packaged the six January 1 archives into a separate AES-256 encrypted tar bundle on the Proxmox HDD:
+
+- Explicitly selected only the six archives from the successful manual backup run, calculated individual SHA-256 hashes and included their manifest inside the encrypted tar. Avoided recompressing already-compressed VM archives.
+- The first export failed when the GPG passphrase prompt timed out after the lengthy checksum stage. The partial export was cleaned up, and all 12 existing VM backup filenames and sizes remained present. Retried with a locally entered and confirmed hidden passphrase before the long operations, a small encryption/decryption probe, and GPG loopback mode reading the passphrase from a file descriptor. The passphrase was held temporarily in process memory, not deliberately persisted or supplied as a command-line value.
+- The second export passed the probe and full bundle decryption/tar member checks for all six VM archives and the checksum manifest. The encrypted bundle was roughly 79.3 GiB; a separate SHA-256 sidecar was generated.
+- SCP transferred the encrypted bundle to the same Windows recovery directory in 12m 02s, reporting 112.5 MB/s. The checksum sidecar was also transferred. Windows calculated the archive hash independently and comparison returned `True`.
+
+Both encrypted packages now have a verified byte-identical copy on a different physical computer. This mitigates loss of the Proxmox server or its disks, but both computers remain at the same site and the Windows copy is online. The copied bundle has not been independently extracted and used to restore a VM; the per-VM checksum manifest is intended for such a future protected recovery environment. Keep the archive encrypted on the Windows disk, retain the passphrases securely and separately, and refresh the copy periodically and after major changes. The original Proxmox-managed VM archives are not part of export cleanup.
+
 ## Remaining work
 
 - [x] Inventory VM backups and storage.
@@ -159,11 +172,12 @@ Keep the passphrase in an independent secure password manager. Never publish the
 - [x] Test Discord delivery and verify backup-error routing configuration.
 - [x] Create and verify encrypted host-configuration archive.
 - [ ] Verify the first **unattended** scheduled backup, then monitor periodic execution, free space and backup freshness from an independent system.
-- [ ] Establish an independent backup copy (prefer offline/off-site and encrypted), including both VM archives and the encrypted host package; verify copy checksums and access to recovery keys.
+- [x] Establish and checksum-verify encrypted copies of the host configuration and a complete six-VM backup set on a separate physical computer.
+- [ ] Establish an offline/off-site copy and a recurring independent-copy refresh process; confirm recovery-key availability and test recovery from that copy.
 - [ ] Verify failure-event routing safely and test application-consistent recovery of other guests, especially DC01, Wazuh and Splunk.
 - [ ] Practice complete host recovery on spare or isolated hardware; automate encrypted configuration backups using an independently held decryption key when appropriate.
 
-**H5 status: partially remediated.** Recoverability of the tested older workstation backup, current manual job completion, and host-archive readability are demonstrated. Same-host storage is still a common failure domain. No full-workload RTO, demonstrated unattended RPO, or independent-copy recovery claim is made.
+**H5 status: partially remediated.** Recoverability of the tested older workstation backup, current manual job completion, host-archive readability, and independent encrypted copy integrity are demonstrated. Physical-host loss risk is materially reduced, but the two computers share a site and the independent copy is online and manual. No full-workload RTO, demonstrated unattended RPO, or actual restore from the independent copy is claimed.
 
 ## References
 
