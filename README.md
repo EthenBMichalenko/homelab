@@ -4,7 +4,7 @@ A virtualized corporate network that I build, secure, monitor, attack, and docum
 
 Every phase is defined in code where possible and comes with a written report in [`writeups/`](writeups/).
 
-> **Status (Jan 1, 2027):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-rescan cycle done on the domain controller. The lab has passed a full host reboot test, after two fixes, and admin access is limited to specific services. Both SIEMs alert when a machine stops sending logs, key Wazuh alerts go to Discord, and an outside service warns me if the whole lab goes down. Scan correlation now preserves independent source alerts while the Discord integration limits repeated notifications per source, verified end to end. See the [build logs](#writeups).
+> **Status (Jan 1, 2027):** Core lab is up. Proxmox, isolated lab network behind OPNsense, Active Directory domain, and two SIEMs: Wazuh for real-time detection and Splunk for SPL investigation, both receiving Windows Security and Sysmon logs from a domain controller and a workstation. Suricata IDS watches all traffic inside the lab and sends its alerts to both SIEMs. OpenVAS runs vulnerability scans, with the first scan-fix-rescan cycle done on the domain controller. The lab has passed a full host reboot test, after two fixes, and admin access is limited to specific services. Both SIEMs alert when a machine stops sending logs, key Wazuh alerts go to Discord, and an outside service warns me if the whole lab goes down. Scan correlation now preserves independent source alerts while the Discord integration limits repeated notifications per source, verified end to end. An isolated WS01 backup restoration recovered Windows and historical logs; the new nightly backup job passed a manual run for all six permanent VMs, and an encrypted host-configuration archive passed verification. Independent backup storage and unattended execution verification remain open. See the [build logs](#writeups).
 
 ---
 
@@ -69,7 +69,7 @@ flowchart TB
 ## Roadmap
 
 - [x] **Phase 0: Plan.** Lab design, network diagram, repository setup
-- [ ] **Phase 1: Foundation.** Proxmox host ✅ · infrastructure as code with Terraform and Ansible *(to do)*
+- [ ] **Phase 1: Foundation.** Proxmox host ✅ · isolated VM restore test and recurring backups ✅ · independent recovery copy and unattended backup verification *(to do)* · infrastructure as code with Terraform and Ansible *(to do)*
 - [ ] **Phase 2: Network.** OPNsense firewall with an isolated lab segment ✅ · Suricata IDS on the lab bridge ✅ · segmented zones *(to do)*
 - [ ] **Phase 3: Identity.** Active Directory domain and a Windows 11 client ✅ · Group Policy, Entra ID with MFA *(to do)*
 - [ ] **Phase 4: Detection.** Wazuh SIEM with Sysmon on Windows ✅ · Splunk with Universal Forwarders ✅ · Suricata alerts in both SIEMs ✅ · Microsoft Defender alerts from DC01 in both SIEMs ✅ · Silent-host alerts in both SIEMs ✅ · Custom network scan detection, tested with a live scan ✅ · Per-source scan notification deduplication with regression testing ✅ · Linux and firewall logs *(to do)*
@@ -106,10 +106,11 @@ homelab/
 | 4. Detection | [Alerting on silence: catching machines that stop sending logs, Dec 28–30, 2026](writeups/09-silent-host-alerts.md) |
 | 4, 5. Detection, hardening | [The rescan, and catching my own scanner, Dec 30–31, 2026](writeups/10-rescan-scan-detection.md) |
 | 4. Detection | [One scanner should not silence another: scan alert regression testing, Jan 1, 2027](writeups/11-scan-alert-regression.md) |
+| 1, 7. Foundation, governance | [Proving the backup can restore: disaster recovery validation, Jan 1, 2027](writeups/12-disaster-recovery.md) |
 
 ## Skills demonstrated
 
-Virtualization (Proxmox) · Infrastructure as code (Terraform, Ansible) · Network segmentation and firewalls (OPNsense, VLANs) · Intrusion detection (Suricata) · Active Directory and Group Policy · SIEM and log analysis (Wazuh, Splunk/SPL, Sysmon) · Detection engineering · Vulnerability management (OpenVAS) · Adversary simulation (MITRE ATT&CK) · Security governance (NIST CSF)
+Virtualization (Proxmox) · Backup and disaster recovery · Infrastructure as code (Terraform, Ansible) · Network segmentation and firewalls (OPNsense, VLANs) · Intrusion detection (Suricata) · Active Directory and Group Policy · SIEM and log analysis (Wazuh, Splunk/SPL, Sysmon) · Detection engineering · Vulnerability management (OpenVAS) · Adversary simulation (MITRE ATT&CK) · Security governance (NIST CSF)
 
 ---
 
