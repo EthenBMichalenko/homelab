@@ -154,7 +154,7 @@ Keep the passphrase in an independent secure password manager. Never publish the
 
 The encrypted host archive and its checksum were transferred over SSH/SCP to the physical Windows administrative PC, in a local user-profile recovery directory. PowerShell `Get-FileHash -Algorithm SHA256` matched the source checksum.
 
-The Windows PC had 1,191.3 GiB free, but its OS volume was fully decrypted (BitLocker protection off). The ordinary `.vma.zst` archives were therefore not copied in plaintext. I packaged the six January 1 archives into a separate AES-256 encrypted tar bundle on the Proxmox HDD:
+The destination had sufficient available capacity. To make encryption independent of the destination's disk settings, the ordinary `.vma.zst` archives were not copied in plaintext. I packaged the six January 1 archives into a separate AES-256 encrypted tar bundle on the Proxmox HDD:
 
 - Explicitly selected only the six archives from the successful manual backup run, calculated individual SHA-256 hashes and included their manifest inside the encrypted tar. Avoided recompressing already-compressed VM archives.
 - The first export failed when the GPG passphrase prompt timed out after the lengthy checksum stage. The partial export was cleaned up, and all 12 existing VM backup filenames and sizes remained present. Retried with a locally entered and confirmed hidden passphrase before the long operations, a small encryption/decryption probe, and GPG loopback mode reading the passphrase from a file descriptor. The passphrase was held temporarily in process memory, not deliberately persisted or supplied as a command-line value.
