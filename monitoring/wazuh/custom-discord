@@ -1,0 +1,84 @@
+#!/var/ossec/framework/python/bin/python3
+import fcntl
+import hashlib
+import json
+import os
+import sys
+import time
+import requests
+
+
+def notify(alert, hook, state_dir="/var/ossec/tmp", post=requests.post):
+    rule = alert.get("rule", {})
+    rule_id = str(rule.get("id"))
+    data = alert.get("data", {})
+    detail = (
+        data.get("win", {}).get("system", {}).get("message")
+        or alert.get("full_log")
+        or ""
+    )[:700]
+
+    text = (
+        f"**Wazuh level {rule.get('level')}: "
+        f"{rule.get('description')}**\n"
+        f"Agent: {alert.get('agent', {}).get('name')} | "
+        f"Rule: {rule_id}\n```\n{detail}\n```"
+    )
+
+    def send():
+        response = post(
+            hook,
+            json={
+                "content": text,
+                "allowed_mentions": {"parse": []},
+            },
+            timeout=10,
+        )
+        if not response.ok:
+            sys.exit(f"Discord returned {response.status_code}")
+
+    # Throttle scan notifications independently by source IP.
+    source = data.get("src_ip")
+
+    if rule_id == "100211" and isinstance(source, str) and source.strip():
+        key = hashlib.sha256(source.encode()).hexdigest()[:32]
+        path = os.path.join(state_dir, "discord-scan-" + key)
+
+        with open(path, "a+") as stamp:
+            fcntl.flock(stamp, fcntl.LOCK_EX)
+            stat = os.fstat(stamp.fileno())
+            age = time.time() - stat.st_mtime
+
+            if stat.st_size and 0 <= age < 3600:
+                return False
+
+            send()
+            stamp.seek(0)
+            stamp.truncate()
+            stamp.write("sent\n")
+            stamp.flush()
+            return True
+
+    # Preserve the existing missing-agent throttling.
+    stamp = None
+
+    if rule_id == "100202":
+        key = hashlib.sha256(detail.encode()).hexdigest()[:16]
+        stamp = os.path.join(state_dir, "discord-" + key)
+
+        if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < 3600:
+            return False
+
+    send()
+
+    if stamp:
+        open(stamp, "w").close()
+
+    return True
+
+
+if __name__ == "__main__":
+    with open(sys.argv[1]) as f:
+        alert = json.load(f)
+
+    notify(alert, sys.argv[3])

@@ -81,6 +81,8 @@ Wazuh gave every Suricata alert level 3, so a scan looked like routine noise. Tw
 
 **Limits:** it needs a matching `ET SCAN` signature and 10 alerts in 2 minutes. A slow or quiet scan could get past it.
 
+**Update, Jan 1:** the one-hour `ignore` setting also suppressed elevated alerts from a different source. The original rule above is retained as historical evidence; the corrected rule and a before/after test are in [build log 11](11-scan-alert-regression.md).
+
 ## New detection: the scan account
 
 `svc-openvas` is a Domain Admin that should only be used during a scan. It logged in **3,621 times** during this one, and Wazuh rated every logon level 6, so nothing reached my phone.
